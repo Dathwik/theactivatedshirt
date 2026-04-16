@@ -3,11 +3,18 @@ import { useState, useEffect } from 'react'
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 850)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 850)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
   const links = [
@@ -34,64 +41,72 @@ export default function Navbar() {
         </a>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className="text-sm tracking-widest uppercase font-medium text-brand-black hover:text-brand-grey transition-colors"
-            >
-              {l.label}
-            </a>
-          ))}
-        </nav>
+        {isDesktop && (
+          <nav className="flex items-center gap-8">
+            {links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className="text-sm tracking-widest uppercase font-medium text-brand-black hover:text-brand-grey transition-colors"
+              >
+                {l.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
         {/* CTA */}
-        <a
-          href="#shop"
-          className="hidden md:inline-flex items-center px-6 py-2.5 bg-brand-black text-brand-white text-xs tracking-widest uppercase font-medium hover:bg-brand-grey transition-colors"
-        >
-          Shop Now
-        </a>
-
-        {/* Mobile hamburger */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="md:hidden flex flex-col gap-1.5 p-2"
-          aria-label="Toggle menu"
-        >
-          <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
-          <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
-          <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      <div
-        className={`md:hidden bg-brand-white border-t border-brand-light overflow-hidden transition-all duration-300 ${
-          menuOpen ? 'max-h-64' : 'max-h-0'
-        }`}
-      >
-        <nav className="flex flex-col px-6 py-4 gap-4">
-          {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              onClick={() => setMenuOpen(false)}
-              className="text-sm tracking-widest uppercase font-medium text-brand-black"
-            >
-              {l.label}
-            </a>
-          ))}
+        {isDesktop && (
           <a
             href="#shop"
-            onClick={() => setMenuOpen(false)}
-            className="mt-2 inline-flex items-center justify-center px-6 py-3 bg-brand-black text-brand-white text-xs tracking-widest uppercase font-medium"
+            className="inline-flex items-center px-6 py-2.5 bg-brand-black text-brand-white text-xs tracking-widest uppercase font-medium hover:bg-brand-grey transition-colors"
           >
             Shop Now
           </a>
-        </nav>
+        )}
+
+        {/* Mobile hamburger */}
+        {!isDesktop && (
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex flex-col gap-1.5 p-2"
+            aria-label="Toggle menu"
+          >
+            <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
+            <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
+            <span className={`block w-6 h-0.5 bg-brand-black transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+          </button>
+        )}
       </div>
+
+      {/* Mobile menu */}
+      {!isDesktop && (
+        <div
+          className={`bg-brand-white border-t border-brand-light overflow-hidden transition-all duration-300 ${
+            menuOpen ? 'max-h-64' : 'max-h-0'
+          }`}
+        >
+          <nav className="flex flex-col px-6 py-4 gap-4">
+            {links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                onClick={() => setMenuOpen(false)}
+                className="text-sm tracking-widest uppercase font-medium text-brand-black"
+              >
+                {l.label}
+              </a>
+            ))}
+            <a
+              href="#shop"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 inline-flex items-center justify-center px-6 py-3 bg-brand-black text-brand-white text-xs tracking-widest uppercase font-medium"
+            >
+              Shop Now
+            </a>
+          </nav>
+        </div>
+      )}
     </header>
   )
 }
